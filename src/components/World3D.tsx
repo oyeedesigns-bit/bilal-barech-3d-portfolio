@@ -542,8 +542,28 @@ export default function World3D() {
     camera.position.set(0, 1.82, 17.5);
     camera.layers.enable(1);
 
-    const envTex = createArcticEnvTexture(renderer);
-    scene.environment = envTex;
+    let envTex: THREE.Texture;
+    let materials: ReturnType<typeof createIceMaterialLibrary>;
+    let world: ReturnType<typeof buildSnowWorld>;
+    try {
+      envTex = createArcticEnvTexture(renderer);
+      scene.environment = envTex;
+
+      // --- Overcast Winter Mountain Sky Dome ---
+      const skyGeoInit = new THREE.SphereGeometry(280, 28, 18);
+      skyGeoInit.dispose();
+
+      materials = createIceMaterialLibrary(renderer, softwareGl);
+      world = buildSnowWorld(materials, renderer, softwareGl);
+      scene.add(world.root);
+    } catch {
+      renderer.dispose();
+      if (canvas.parentNode === mountEl) {
+        mountEl.removeChild(canvas);
+      }
+      setWebglFailed(true);
+      return;
+    }
 
     // --- Overcast Winter Mountain Sky Dome ---
     const skyGeo = new THREE.SphereGeometry(280, 28, 18);
@@ -588,11 +608,6 @@ export default function World3D() {
     const fillLight = new THREE.DirectionalLight(0xb5c4d2, 0.40);
     fillLight.position.set(-24, 15, -20);
     scene.add(fillLight);
-
-    // --- Build Connected 3D Environment + Portfolio Architecture ---
-    const materials = createIceMaterialLibrary(renderer, softwareGl);
-    const world = buildSnowWorld(materials, renderer, softwareGl);
-    scene.add(world.root);
 
     // --- Multi-Depth 3D Falling Snow + Spindrift Particles ---
     const snowCount = softwareGl ? 460 : isMobile ? 760 : 1750;
@@ -816,7 +831,11 @@ export default function World3D() {
     let lastRaycastTime = 0;
 
     if (!softwareGl) {
-      renderer.compile(scene, camera);
+      try {
+        renderer.compile(scene, camera);
+      } catch {
+        // Allow lazy per-frame compilation if pre-compile throws on a restricted driver
+      }
     }
 
     let pointerNormX = 0;

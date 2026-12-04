@@ -135,10 +135,23 @@ export interface SocialLinkItem {
   isPlaceholder: boolean;
 }
 
+const BASE_ASSET_PREFIX = (() => {
+  const base =
+    typeof import.meta !== 'undefined'
+      ? (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL
+      : undefined;
+  if (!base || base === './') return './';
+  return base.endsWith('/') ? base : `${base}/`;
+})();
+
+function resolveAssetUrl(path: string): string {
+  return `${BASE_ASSET_PREFIX}${path.replace(/^\/+/, '')}`;
+}
+
 export const personalProfile = {
   name: 'Bilal Barech',
   wordmark: 'BILAL BARECH',
-  portraitUrl: '/assets/aistudio/Classic_Studio_Portrait_in_White_Shirt_9717222c.png',
+  portraitUrl: resolveAssetUrl('assets/aistudio/Classic_Studio_Portrait_in_White_Shirt_9717222c.png'),
   portraitAlt: 'Official studio portrait of Bilal Barech wearing a white collared shirt',
   roleTitle: 'Graphic Designer | Digital Marketing Professional | SEO & Content Creator',
   location: 'Quetta, Balochistan, Pakistan',
@@ -349,17 +362,17 @@ export const projectsData: ProjectCaseStudy[] = [
     label: 'Concept Project',
     summary:
       'An experimental visual art direction workflow combining structured prompt engineering, material studies, and human post-curation.',
-    image: '/src/assets/images/project_ai_creative_1795978207571.jpg',
+    image: resolveAssetUrl('src/assets/images/project_ai_creative_1795978207571.jpg'),
     imageAlt:
       'Concept art study of smoked glass prisms intersecting brushed titanium rings on a dark obsidian pedestal with lime rim lighting.',
     gallery: [
       {
-        src: '/src/assets/images/project_ai_creative_1795978207571.jpg',
+        src: resolveAssetUrl('src/assets/images/project_ai_creative_1795978207571.jpg'),
         alt: 'Sculptural smoked glass prisms intersecting brushed titanium rings on an obsidian pedestal.',
         caption: 'Key Art Render · Sculptural glass and titanium form under directional lime rim light.',
       },
       {
-        src: '/src/assets/images/gallery_ai_material_1795979856703.jpg',
+        src: resolveAssetUrl('src/assets/images/gallery_ai_material_1795979856703.jpg'),
         alt: 'Macro detail of translucent smoked glass crystal meeting brushed titanium chamfered edge.',
         caption: 'Material Macro Study · Specular refraction and brushed metal edge calibration.',
       },
@@ -478,7 +491,7 @@ export const realLogoProjects: RealLogoProject[] = [
     title: 'Dilorae',
     style: 'Floral Script & Emblem',
     sector: 'Music & Storytelling',
-    src: '/assets/aistudio/Dilorae__Where_Words_Become_Feelings_729a95e0.png',
+    src: resolveAssetUrl('assets/aistudio/Dilorae__Where_Words_Become_Feelings_729a95e0.png'),
     alt: 'Dilorae circular rose-gold emblem logo with crescent moon, soundwave bars, floral wreath, and Where Words Become Feelings tagline.',
     description:
       'Rose-gold circular crest pairing flowing custom script with botanical blossoms, a crescent moon, waveform bars, and the tagline "Where Words Become Feelings".',
@@ -493,7 +506,7 @@ export const realLogoProjects: RealLogoProject[] = [
     title: 'Usman',
     style: 'Mascot & Esports Crest',
     sector: 'Gaming Identity',
-    src: '/assets/aistudio/fe88993e-0623-40cb-945e-a7e5351c832c_1c83f012.png',
+    src: resolveAssetUrl('assets/aistudio/fe88993e-0623-40cb-945e-a7e5351c832c_1c83f012.png'),
     alt: 'Usman circular crimson, silver, and black esports emblem logo with character portrait, crown icon, and Free Fire Player subtitle.',
     description:
       'High-contrast crimson, brushed metallic silver, and obsidian circular esports crest built around custom character artwork, a crown insignia, and distressed lettering.',
@@ -508,7 +521,7 @@ export const realLogoProjects: RealLogoProject[] = [
     title: 'Nexora Computer Academy',
     style: 'Geometric Monogram',
     sector: 'Technology Education',
-    src: '/assets/aistudio/nexora_logo_18751cf5.png',
+    src: resolveAssetUrl('assets/aistudio/nexora_logo_18751cf5.png'),
     alt: 'Nexora Computer Academy geometric N monogram logo combining an ascending pathway and progress bars in navy, royal blue, and teal.',
     description:
       'Structured geometric "N" symbol integrating a forward pathway and ascending bars in deep navy, cobalt blue, and teal, paired with balanced sans-serif typography.',
@@ -523,7 +536,7 @@ export const realLogoProjects: RealLogoProject[] = [
     title: 'Velmora Academy',
     style: 'Heraldic Academic Crest',
     sector: 'Education Institution',
-    src: '/assets/aistudio/Untitled_Design__3__cf6f114f.png',
+    src: resolveAssetUrl('assets/aistudio/Untitled_Design__3__cf6f114f.png'),
     alt: 'Velmora Academy transparent crest logo featuring a shield, laurel wreath, open book, torch flame, and Knowledge Excellence Future Success motto.',
     description:
       'Classic shield seal uniting an open book, laurel wreath, torch flame, and star in deep navy and antique gold, preserved with full transparent background support.',
@@ -538,7 +551,7 @@ export const realLogoProjects: RealLogoProject[] = [
     title: 'Minimalist Ribbon & Pixel Mark',
     style: 'Monochrome Symbol',
     sector: 'Digital & Tech Brand',
-    src: '/assets/aistudio/Minimalist_Black_Ribbon_Logo_with_Pixel_Dots_a6018b7b.png',
+    src: resolveAssetUrl('assets/aistudio/Minimalist_Black_Ribbon_Logo_with_Pixel_Dots_a6018b7b.png'),
     alt: 'Minimalist black folded-ribbon monogram logo with three geometric square pixel dots on a clean white background.',
     description:
       'Bold monochrome folded-ribbon mark paired with three crisp square pixel accents, engineered for high legibility from micro app icons to print collateral.',
@@ -567,7 +580,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram & Facebook',
     description:
       'High-contrast restaurant ad pairing double-patty photography with bold amber display typography, a $5.99 limited-time offer callout, and Free Delivery highlights.',
-    src: '/assets/aistudio/BURGER_AD_F_dd6b3302.png',
+    src: resolveAssetUrl('assets/aistudio/BURGER_AD_F_dd6b3302.png'),
     alt: 'Burger House dark promotional social advertisement showcasing a double cheeseburger with $5.99 offer badge, Free Delivery icon, and Order Now call to action.',
     width: 1254,
     height: 1254,
@@ -586,7 +599,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram',
     description:
       'Luxury fragrance creative staging a dark glass and gold flacon on natural stone beside serif headline hierarchy, feature icons, and warm sunlit foliage.',
-    src: '/assets/aistudio/perfume_post_cd9b51ef.png',
+    src: resolveAssetUrl('assets/aistudio/perfume_post_cd9b51ef.png'),
     alt: 'Luxe Eau De Parfum fragrance advertisement featuring a black and gold perfume bottle on stone with Feel The Essence of Elegance serif typography.',
     width: 1254,
     height: 1254,
@@ -605,7 +618,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram Story & Poster',
     description:
       'Vertical food promotion combining textured parchment tones, tilted condensed display lettering, a Rs. 499 price callout, and close-up bowl photography.',
-    src: '/assets/aistudio/0316-8154055_80f888ac.png',
+    src: resolveAssetUrl('assets/aistudio/0316-8154055_80f888ac.png'),
     alt: 'Bite House Crispy Chicken Rice Bowl vertical promotional poster featuring starting from Rs. 499 badge and dish photography.',
     width: 1054,
     height: 1492,
@@ -624,7 +637,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram',
     description:
       'Editorial luxury watch campaign presenting an emerald-dial and rose-gold timepiece on stone against cream and forest-green architectural panels.',
-    src: '/assets/aistudio/PERFUME_AD_602cd5c6.png',
+    src: resolveAssetUrl('assets/aistudio/PERFUME_AD_602cd5c6.png'),
     alt: 'Valori Automatic luxury watch social advertisement showing a green-dial rose-gold watch on stone with Precision That Defines Excellence typography.',
     width: 1254,
     height: 1254,
@@ -643,7 +656,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram & Facebook',
     description:
       'Architectural real estate creative framing a dusk villa photo with angled navy-and-gold geometric borders, serif pricing callout, and a private tour button.',
-    src: '/assets/aistudio/REAL_ESTATE_POST_74b576cb.png',
+    src: resolveAssetUrl('assets/aistudio/REAL_ESTATE_POST_74b576cb.png'),
     alt: 'Apex Estates real estate promotional graphic displaying a modern dusk villa alongside Luxury Living Redefined and $950,000 starting price.',
     width: 1254,
     height: 1254,
@@ -662,7 +675,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram & Facebook',
     description:
       'Culinary social creative combining overhead dish photography with ornate gold emblem work, architectural arch silhouettes, and textured brush strokes.',
-    src: '/assets/aistudio/chicken_biryani_413dc93d.png',
+    src: resolveAssetUrl('assets/aistudio/chicken_biryani_413dc93d.png'),
     alt: 'Chicken Biryani social media advertisement showcasing overhead plate photography, gold ornamental monogram, and dark arched backdrop.',
     width: 1254,
     height: 1254,
@@ -681,7 +694,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Facebook & Instagram',
     description:
       'Educational enrollment graphic integrating the Velmora Academy crest, a student portrait holding the branded notebook, facilities list, and Quetta address block.',
-    src: '/assets/aistudio/velmora_acadmy_e7fcd419.png',
+    src: resolveAssetUrl('assets/aistudio/velmora_acadmy_e7fcd419.png'),
     alt: 'Velmora English Language Academy Admissions Are Open promotional post featuring student portrait, academy crest, course facilities, and Quetta contact info.',
     width: 1024,
     height: 1024,
@@ -700,7 +713,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram',
     description:
       'Energetic yellow-and-black burger promo layering dynamic outlined typography, floating garnish elements, a Limited Offer badge, and a bold Order Now CTA.',
-    src: '/assets/aistudio/BURGER_POST_2_d50c996f.png',
+    src: resolveAssetUrl('assets/aistudio/BURGER_POST_2_d50c996f.png'),
     alt: 'Delicious Burger Limited Offer yellow and black social media post featuring stacked burger photography and floating herbs.',
     width: 1084,
     height: 1084,
@@ -719,7 +732,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Facebook & Social Feed',
     description:
       'Academic admissions poster structured in deep crimson and gold with student photography, qualification partner marks, campus highlights, and Quetta location details.',
-    src: '/assets/aistudio/alhamdan_school_post_7a4b3f71.png',
+    src: resolveAssetUrl('assets/aistudio/alhamdan_school_post_7a4b3f71.png'),
     alt: 'Alhamdain International School Intake 2026 admissions graphic featuring school crest, student photo, academic partner logos, and Quetta campus details.',
     width: 1084,
     height: 1084,
@@ -738,7 +751,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Instagram & Facebook',
     description:
       'High-contrast white, black, and vivid yellow promotional agency graphic pairing speed-line motion framing, stacked headline badges, and a tablet user cutout.',
-    src: '/assets/aistudio/social_media_post_3f051e72.png',
+    src: resolveAssetUrl('assets/aistudio/social_media_post_3f051e72.png'),
     alt: 'We Are Creative Agency promotional social graphic with Have An Idea Or Project headline, Join Us button, and creative holding a tablet.',
     width: 1084,
     height: 1084,
@@ -757,7 +770,7 @@ export const realSocialDesigns: RealSocialDesign[] = [
     platform: 'Facebook News Post',
     description:
       'Wide-format breaking news social card pairing a bold crimson News Box corner badge and diagonal slash framing with highlighted headline-style text strips.',
-    src: '/assets/aistudio/1_39d1f994.jpg',
+    src: resolveAssetUrl('assets/aistudio/1_39d1f994.jpg'),
     alt: 'News Box landscape social media news layout with red corner emblem, assembly hall photograph, and highlighted white caption strip.',
     width: 1100,
     height: 900,
@@ -776,8 +789,8 @@ export const realVideoProjects: RealVideoProject[] = [
     resolution: '1080 × 1920 px',
     description:
       'Short-form design process edit following the "Moonlight Meeting" storybook cover from layered illustration assembly on screen to a 3D hardbound book presentation.',
-    src: '/assets/aistudio/book_cover_design_eb0f9fcc.mp4',
-    thumbnail: '/assets/video-thumbs/book_cover_design_thumb.jpg',
+    src: resolveAssetUrl('assets/aistudio/book_cover_design_eb0f9fcc.mp4'),
+    thumbnail: resolveAssetUrl('assets/video-thumbs/book_cover_design_thumb.jpg'),
     thumbnailAlt:
       'Final hardbound storybook cover frame for Velmora Academy Moonlight Meeting from the edited video.',
     width: 1080,
@@ -792,8 +805,8 @@ export const realVideoProjects: RealVideoProject[] = [
     resolution: '1080 × 1906 px',
     description:
       'Fast-paced vertical reel combining Urdu and English kinetic captions, transition cuts, and the final "Usman — Free Fire Player" circular crest reveal.',
-    src: '/assets/aistudio/usman_gaming_logo_76e3651c.mp4',
-    thumbnail: '/assets/video-thumbs/usman_gaming_logo_thumb.jpg',
+    src: resolveAssetUrl('assets/aistudio/usman_gaming_logo_76e3651c.mp4'),
+    thumbnail: resolveAssetUrl('assets/video-thumbs/usman_gaming_logo_thumb.jpg'),
     thumbnailAlt:
       'Circular crimson and silver Usman Free Fire Player gaming emblem reveal frame from the edited video.',
     width: 1080,

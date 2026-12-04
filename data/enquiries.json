@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ENQ-57C6B184",
+    "receivedAt": "2026-12-02T17:32:55.067Z",
+    "fullName": "Test Visitor",
+    "email": "visitor@example.com",
+    "service": "Logo & Brand Identity Design",
+    "details": "Looking for a custom brand mark and stationery identity package."
+  },
+  {
+    "id": "ENQ-4F3404AE",
+    "receivedAt": "2026-12-02T17:45:49.526Z",
+    "fullName": "Verification Probe",
+    "email": "probe@example.com",
+    "service": "General Enquiry",
+    "details": "Automated post-build verification check."
+  }
+]

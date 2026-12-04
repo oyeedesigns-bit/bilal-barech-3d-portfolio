@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-abyss: #0E1620;
+  --color-arctic: #15212E;
+  --color-glacial-slate: #1D2B3B;
+  --color-ice-blue: #A8C2D1;
+  --color-glacial-cyan: #8EB8CC;
+  --color-silver-frost: #CBD8E2;
+  --color-snow-white: #EEF3F7;
+  --color-arctic-lavender: #8D9FB0;
+}
+
+@layer base {
+  html {
+    background-color: #0E1620;
+    color: #EEF3F7;
+    font-family: var(--font-sans);
+    scroll-padding-top: 84px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #0E1620;
+    color: #EEF3F7;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid #8EB8CC;
+    outline-offset: 3px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean frosted alpine-slate surface tuned over WebGL (no backdrop-blur or heavy neon glow) */
+.ice-hardware-panel {
+  background: linear-gradient(168deg, rgba(16, 24, 34, 0.84) 0%, rgba(11, 18, 26, 0.90) 100%);
+  border: 1px solid rgba(168, 194, 209, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(238, 243, 247, 0.10),
+    0 14px 36px rgba(4, 9, 15, 0.42);
+}
+
+.ice-hardware-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 12px rgba(8, 15, 24, 0.28);
+}
+
+/* Alpine slate scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0E1620;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3B5266;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8EB8CC;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

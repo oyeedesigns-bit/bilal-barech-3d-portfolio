@@ -17,7 +17,9 @@ import SpatialCompassHUD from './components/SpatialCompassHUD';
 import SpatialWorldDock from './components/SpatialWorldDock';
 import CinematicIntroOverlay from './components/CinematicIntroOverlay';
 
-const World3D = lazy(() => import('./components/World3D'));
+const loadWorld3D = () => import('./components/World3D');
+void loadWorld3D();
+const World3D = lazy(loadWorld3D);
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const AIAssistant = lazy(() => import('./components/AIAssistant'));
 

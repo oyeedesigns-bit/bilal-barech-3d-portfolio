@@ -5,24 +5,26 @@ import * as THREE from 'three';
  * trapped oxygen micro-bubbles, and pale cyan-slate depth veins (SRGBColorSpace).
  */
 export function createIceAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, size, size);
+    ctx.scale(0.5, 0.5);
+    const L = 512;
+    const grad = ctx.createLinearGradient(0, 0, L, L);
     grad.addColorStop(0, '#c8d7df');
     grad.addColorStop(0.45, '#aec4d0');
     grad.addColorStop(1, '#bdd0da');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, L, L);
 
     // Cloudy internal frozen milk-ice pockets
-    for (let i = 0; i < 48; i++) {
-      const x = (i * 113) % size;
-      const y = (i * 197) % size;
+    for (let i = 0; i < 36; i++) {
+      const x = (i * 113) % L;
+      const y = (i * 197) % L;
       const r = 24 + ((i * 31) % 64);
       const pocket = ctx.createRadialGradient(x, y, 2, x, y, r);
       pocket.addColorStop(0, 'rgba(240, 250, 255, 0.32)');
@@ -34,9 +36,9 @@ export function createIceAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture {
     }
 
     // Fine internal hairline tension fractures
-    for (let i = 0; i < 72; i++) {
-      const x1 = (i * 89) % size;
-      const y1 = (i * 61) % size;
+    for (let i = 0; i < 52; i++) {
+      const x1 = (i * 89) % L;
+      const y1 = (i * 61) % L;
       const ang = ((i * 43) % 360) * (Math.PI / 180);
       const len = 32 + ((i * 29) % 110);
       const mx = x1 + Math.cos(ang) * (len * 0.5) + ((i % 9) - 4) * 3;
@@ -45,7 +47,7 @@ export function createIceAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture {
       const y2 = y1 + Math.sin(ang) * len;
 
       ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 255, 255, 0.36)' : 'rgba(32, 96, 148, 0.22)';
-      ctx.lineWidth = 0.8 + (i % 3) * 0.5;
+      ctx.lineWidth = 1.0 + (i % 3) * 0.55;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(mx, my);
@@ -65,29 +67,31 @@ export function createIceAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture {
 }
 
 /**
- * Generates a 512x512 glacial fracture & crystalline surface tangent-space normal map (NoColorSpace).
+ * Generates a glacial fracture & crystalline surface tangent-space normal map (NoColorSpace).
  */
 export function createIceNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const heightCanvas = document.createElement('canvas');
   heightCanvas.width = size;
   heightCanvas.height = size;
   const hCtx = heightCanvas.getContext('2d');
 
   if (hCtx) {
+    hCtx.scale(0.5, 0.5);
+    const L = 512;
     hCtx.fillStyle = '#808080';
-    hCtx.fillRect(0, 0, size, size);
+    hCtx.fillRect(0, 0, L, L);
 
-    for (let i = 0; i < 110; i++) {
-      const x1 = (i * 131) % size;
-      const y1 = (i * 79) % size;
+    for (let i = 0; i < 76; i++) {
+      const x1 = (i * 131) % L;
+      const y1 = (i * 79) % L;
       const angle = ((i * 37) % 360) * (Math.PI / 180);
       const len = 36 + ((i * 23) % 130);
       const x2 = x1 + Math.cos(angle) * len;
       const y2 = y1 + Math.sin(angle) * len;
 
       hCtx.strokeStyle = i % 2 === 0 ? 'rgba(240,240,240,0.28)' : 'rgba(38,38,38,0.25)';
-      hCtx.lineWidth = 0.9 + (i % 3) * 0.65;
+      hCtx.lineWidth = 1.1 + (i % 3) * 0.7;
       hCtx.beginPath();
       hCtx.moveTo(x1, y1);
       hCtx.lineTo((x1 + x2) * 0.5 + ((i % 7) - 3) * 4, (y1 + y2) * 0.5 + ((i % 5) - 2) * 4);
@@ -95,12 +99,12 @@ export function createIceNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
       hCtx.stroke();
     }
 
-    for (let i = 0; i < 1800; i++) {
-      const px = (i * 173) % size;
-      const py = (i * 97) % size;
+    for (let i = 0; i < 650; i++) {
+      const px = (i * 173) % L;
+      const py = (i * 97) % L;
       const shade = 102 + ((i * 41) % 58);
       hCtx.fillStyle = `rgba(${shade},${shade},${shade},0.28)`;
-      hCtx.fillRect(px, py, 2, 2);
+      hCtx.fillRect(px, py, 3, 3);
     }
   }
 
@@ -111,19 +115,21 @@ export function createIceNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
  * Generates an ice roughness variation map (NoColorSpace): mirror-smooth patches + frosted fracture veins.
  */
 export function createIceRoughnessTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
+    ctx.scale(0.5, 0.5);
+    const L = 512;
     ctx.fillStyle = '#1d1d1d';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, L, L);
 
-    for (let i = 0; i < 52; i++) {
-      const x = (i * 107) % size;
-      const y = (i * 163) % size;
+    for (let i = 0; i < 36; i++) {
+      const x = (i * 107) % L;
+      const y = (i * 163) % L;
       const r = 24 + ((i * 19) % 54);
       const grad = ctx.createRadialGradient(x, y, 2, x, y, r);
       grad.addColorStop(0, 'rgba(145,145,145,0.34)');
@@ -134,13 +140,13 @@ export function createIceRoughnessTexture(maxAnisotropy = 4): THREE.CanvasTextur
       ctx.fill();
     }
 
-    for (let i = 0; i < 84; i++) {
-      const x1 = (i * 71) % size;
-      const y1 = (i * 119) % size;
+    for (let i = 0; i < 56; i++) {
+      const x1 = (i * 71) % L;
+      const y1 = (i * 119) % L;
       const ang = ((i * 47) % 360) * (Math.PI / 180);
       const len = 34 + ((i * 29) % 92);
       ctx.strokeStyle = 'rgba(198,198,198,0.44)';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x1 + Math.cos(ang) * len, y1 + Math.sin(ang) * len);
@@ -159,10 +165,10 @@ export function createIceRoughnessTexture(maxAnisotropy = 4): THREE.CanvasTextur
 }
 
 /**
- * Generates 512x512 wind-swept sastrugi snow ripples & granular crystal crust normal map (NoColorSpace).
+ * Generates wind-swept sastrugi snow ripples & granular crystal crust normal map (NoColorSpace).
  */
 export function createSnowNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const heightCanvas = document.createElement('canvas');
   heightCanvas.width = size;
   heightCanvas.height = size;
@@ -171,18 +177,23 @@ export function createSnowNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture 
   if (ctx) {
     const img = ctx.createImageData(size, size);
     const data = img.data;
+    const invSize = (Math.PI * 2) / size;
 
     // Seamless periodic wind-sculpted sastrugi & wind-crust dunes
     for (let y = 0; y < size; y++) {
-      const v = (y / size) * Math.PI * 2;
+      const v = y * invSize;
+      const vSin2 = Math.cos(v * 2.0);
+      const v5 = v * 5.0;
+      const v3 = v * 3.0;
+      const v8 = v * 8.0;
       for (let x = 0; x < size; x++) {
-        const u = (x / size) * Math.PI * 2;
-        const warp = Math.sin(u * 2.0 + Math.cos(v * 2.0)) * 0.65 + Math.cos(v * 3.0 - u) * 0.35;
-        const sastrugiA = Math.sin(v * 5.0 + warp * 2.1) * 28;
-        const sastrugiB = Math.cos(u * 4.0 - v * 3.0 + warp) * 16;
+        const u = x * invSize;
+        const warp = Math.sin(u * 2.0 + vSin2) * 0.65 + Math.cos(v3 - u) * 0.35;
+        const sastrugiA = Math.sin(v5 + warp * 2.1) * 28;
+        const sastrugiB = Math.cos(u * 4.0 - v3 + warp) * 16;
         // Crisp windward lip vs soft leeward snow tail
-        const crustWave = Math.sin(v * 8.0 + Math.sin(u * 3.0) * 1.4);
-        const crustEdge = (crustWave > 0 ? Math.pow(crustWave, 0.55) : -Math.pow(-crustWave, 1.45)) * 18;
+        const crustWave = Math.sin(v8 + Math.sin(u * 3.0) * 1.4);
+        const crustEdge = (crustWave > 0 ? Math.sqrt(crustWave) : -(-crustWave) * Math.sqrt(-crustWave)) * 18;
         // Fine crystal grain
         const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
         const grain = ((hash - Math.floor(hash)) - 0.5) * 16;
@@ -205,10 +216,10 @@ export function createSnowNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture 
 }
 
 /**
- * Generates 512px granular snow micro-bump & subtle shadow-pit AO map (NoColorSpace).
+ * Generates granular snow micro-bump & subtle shadow-pit AO map (NoColorSpace).
  */
 export function createSnowBumpTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -217,12 +228,15 @@ export function createSnowBumpTexture(maxAnisotropy = 4): THREE.CanvasTexture {
   if (ctx) {
     const img = ctx.createImageData(size, size);
     const data = img.data;
+    const invSize = (Math.PI * 2) / size;
     for (let y = 0; y < size; y++) {
-      const v = (y / size) * Math.PI * 2;
+      const v = y * invSize;
+      const v6 = v * 6.0;
+      const v4 = v * 4.0;
       for (let x = 0; x < size; x++) {
-        const u = (x / size) * Math.PI * 2;
-        const drift = Math.sin(v * 6.0 + Math.cos(u * 3.0) * 1.3) * 18;
-        const ripple = Math.cos(u * 10.0 + v * 4.0) * 10;
+        const u = x * invSize;
+        const drift = Math.sin(v6 + Math.cos(u * 3.0) * 1.3) * 18;
+        const ripple = Math.cos(u * 10.0 + v4) * 10;
         const h = Math.sin(x * 19.31 + y * 47.17) * 29431.7;
         const pit = ((h - Math.floor(h)) - 0.5) * 32;
         let val = (132 + drift + ripple + pit) | 0;
@@ -252,24 +266,26 @@ export function createSnowBumpTexture(maxAnisotropy = 4): THREE.CanvasTexture {
  * Generates 512px cold alpine granite & gneiss strata albedo texture with frost veining (SRGBColorSpace).
  */
 export function createRockAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    const baseGrad = ctx.createLinearGradient(0, 0, size, size);
+    ctx.scale(0.5, 0.5);
+    const L = 512;
+    const baseGrad = ctx.createLinearGradient(0, 0, L, L);
     baseGrad.addColorStop(0, '#444a51');
     baseGrad.addColorStop(0.5, '#545b63');
     baseGrad.addColorStop(1, '#3e434a');
     ctx.fillStyle = baseGrad;
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, L, L);
 
     // Layered tectonic granite/gneiss strata bands & mineral mottling
-    for (let i = 0; i < 420; i++) {
-      const x = (i * 113) % size;
-      const y = (i * 79) % size;
+    for (let i = 0; i < 210; i++) {
+      const x = (i * 113) % L;
+      const y = (i * 79) % L;
       const w = 22 + ((i * 37) % 86);
       const h = 3 + ((i * 13) % 14);
       ctx.fillStyle =
@@ -288,15 +304,15 @@ export function createRockAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture 
     }
 
     // Angular quartz & dark biotite fracture seams
-    for (let i = 0; i < 110; i++) {
-      const x1 = (i * 89) % size;
-      const y1 = (i * 61) % size;
+    for (let i = 0; i < 64; i++) {
+      const x1 = (i * 89) % L;
+      const y1 = (i * 61) % L;
       const ang = (((i * 31) % 70) - 35) * (Math.PI / 180);
       const len = 26 + ((i * 23) % 88);
       const mx = x1 + Math.cos(ang) * (len * 0.5) + ((i % 7) - 3) * 4;
       const my = y1 + Math.sin(ang) * (len * 0.5) + ((i % 5) - 2) * 4;
       ctx.strokeStyle = i % 5 === 0 ? 'rgba(186, 196, 206, 0.25)' : 'rgba(18, 20, 24, 0.52)';
-      ctx.lineWidth = 1.0 + (i % 3) * 0.5;
+      ctx.lineWidth = 1.2 + (i % 3) * 0.6;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(mx, my);
@@ -305,16 +321,16 @@ export function createRockAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture 
     }
 
     // Fine crystalline mineral speckle & subtle lichen flecks
-    for (let i = 0; i < 2400; i++) {
-      const px = (i * 197) % size;
-      const py = (i * 131) % size;
+    for (let i = 0; i < 820; i++) {
+      const px = (i * 197) % L;
+      const py = (i * 131) % L;
       ctx.fillStyle =
         i % 14 === 0
           ? 'rgba(122, 132, 112, 0.22)'
           : i % 5 === 0
             ? 'rgba(192, 198, 206, 0.24)'
             : 'rgba(20, 22, 26, 0.36)';
-      ctx.fillRect(px, py, 2, 1.5);
+      ctx.fillRect(px, py, 3, 2.2);
     }
   }
 
@@ -329,22 +345,24 @@ export function createRockAlbedoTexture(maxAnisotropy = 4): THREE.CanvasTexture 
 }
 
 /**
- * Generates 512px fractured alpine granite strata tangent-space normal map (NoColorSpace).
+ * Generates fractured alpine granite strata tangent-space normal map (NoColorSpace).
  */
 export function createRockNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const heightCanvas = document.createElement('canvas');
   heightCanvas.width = size;
   heightCanvas.height = size;
   const ctx = heightCanvas.getContext('2d');
 
   if (ctx) {
+    ctx.scale(0.5, 0.5);
+    const L = 512;
     ctx.fillStyle = '#7e7e7e';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, L, L);
 
-    for (let i = 0; i < 340; i++) {
-      const x = (i * 97) % size;
-      const y = (i * 67) % size;
+    for (let i = 0; i < 180; i++) {
+      const x = (i * 97) % L;
+      const y = (i * 67) % L;
       const w = 22 + ((i * 37) % 82);
       const h = 6 + ((i * 17) % 24);
       const val = i % 2 === 0 ? 192 + (i % 48) : 38 + (i % 44);
@@ -357,11 +375,11 @@ export function createRockNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture 
     }
 
     // Sharp vertical & diagonal geological cleavage cracks
-    for (let i = 0; i < 120; i++) {
-      const x1 = (i * 83) % size;
-      const y1 = (i * 53) % size;
+    for (let i = 0; i < 72; i++) {
+      const x1 = (i * 83) % L;
+      const y1 = (i * 53) % L;
       ctx.strokeStyle = i % 2 === 0 ? 'rgba(20, 20, 20, 0.6)' : 'rgba(226, 226, 226, 0.38)';
-      ctx.lineWidth = 1.4 + (i % 2) * 0.7;
+      ctx.lineWidth = 1.6 + (i % 2) * 0.8;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x1 + ((i % 7) - 3) * 7, y1 + 16 + (i % 26));
@@ -369,12 +387,12 @@ export function createRockNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture 
       ctx.stroke();
     }
 
-    for (let i = 0; i < 2000; i++) {
-      const px = (i * 167) % size;
-      const py = (i * 109) % size;
+    for (let i = 0; i < 720; i++) {
+      const px = (i * 167) % L;
+      const py = (i * 109) % L;
       const shade = i % 2 === 0 ? 168 : 88;
       ctx.fillStyle = `rgba(${shade},${shade},${shade},0.32)`;
-      ctx.fillRect(px, py, 2, 2);
+      ctx.fillRect(px, py, 3, 3);
     }
   }
 
@@ -399,17 +417,19 @@ function heightCanvasToNormalTexture(
     const out = nCtx.createImageData(size, size);
     const dst = out.data;
     const strengthNorm = strength / 255;
+    const isPow2 = (size & (size - 1)) === 0;
+    const mask = size - 1;
 
     for (let y = 0; y < size; y++) {
-      const ym = y === 0 ? size - 1 : y - 1;
-      const yp = y + 1 === size ? 0 : y + 1;
+      const ym = isPow2 ? (y - 1) & mask : y === 0 ? mask : y - 1;
+      const yp = isPow2 ? (y + 1) & mask : y + 1 === size ? 0 : y + 1;
       const rowOffset = y * size;
       const rowUp = ym * size;
       const rowDown = yp * size;
 
       for (let x = 0; x < size; x++) {
-        const xm = x === 0 ? size - 1 : x - 1;
-        const xp = x + 1 === size ? 0 : x + 1;
+        const xm = isPow2 ? (x - 1) & mask : x === 0 ? mask : x - 1;
+        const xp = isPow2 ? (x + 1) & mask : x + 1 === size ? 0 : x + 1;
 
         const hL = src[(rowOffset + xm) << 2];
         const hR = src[(rowOffset + xp) << 2];
@@ -557,7 +577,8 @@ export function createBarkAlbedoTexture(
   maxAnisotropy = 4,
   barkType: 'conifer' | 'scotsPine' = 'conifer'
 ): THREE.CanvasTexture {
-  const size = 1024;
+  const size = 512;
+  const L = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -569,15 +590,16 @@ export function createBarkAlbedoTexture(
   };
 
   if (ctx) {
+    ctx.scale(0.5, 0.5);
     ctx.fillStyle = barkType === 'scotsPine' ? '#4a3123' : '#2d211b';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, L, L);
 
     // 1. Continuous seamless vertical bark ridges & deep shadow furrows
-    for (let i = 0; i < 1200; i++) {
-      const rx = rand(i * 17 + 1) * size;
-      const ry = rand(i * 23 + 3) * size;
-      const rw = 4 + rand(i * 31) * 14;
-      const rh = 36 + rand(i * 41) * 135;
+    for (let i = 0; i < 620; i++) {
+      const rx = rand(i * 17 + 1) * L;
+      const ry = rand(i * 23 + 3) * L;
+      const rw = 5 + rand(i * 31) * 16;
+      const rh = 38 + rand(i * 41) * 140;
       const tilt = (rand(i * 19) - 0.5) * 0.08;
       const isDeepFurrow = i % 3 === 0;
       const isHighlightPlate = i % 4 === 1;
@@ -597,24 +619,24 @@ export function createBarkAlbedoTexture(
       }
 
       // Draw wrapped across seam vertically and horizontally for seamless tiling
-      for (const ox of [-size, 0, size]) {
-        for (const oy of [-size, 0, size]) {
+      for (const ox of [-L, 0, L]) {
+        for (const oy of [-L, 0, L]) {
           const px = rx + ox;
           const py = ry + oy;
-          if (px < -40 || px > size + 40 || py < -160 || py > size + 160) continue;
+          if (px < -40 || px > L + 40 || py < -160 || py > L + 160) continue;
           ctx.beginPath();
-          ctx.ellipse(px, py, rw * 0.55, rh * 0.5, tilt, 0, Math.PI * 2);
+          ctx.ellipse(px, py, rw * 0.62, rh * 0.52, tilt, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
 
     // 2. Crisp scaly bark plates & irregular flaking ridges
-    for (let i = 0; i < 820; i++) {
-      const x = rand(i * 47 + 11) * size;
-      const y = rand(i * 53 + 7) * size;
-      const w = 6 + rand(i * 29) * 18;
-      const h = 14 + rand(i * 37) * 44;
+    for (let i = 0; i < 420; i++) {
+      const x = rand(i * 47 + 11) * L;
+      const y = rand(i * 53 + 7) * L;
+      const w = 7 + rand(i * 29) * 20;
+      const h = 15 + rand(i * 37) * 46;
       const shade = rand(i * 61);
       ctx.fillStyle =
         barkType === 'scotsPine'
@@ -626,24 +648,23 @@ export function createBarkAlbedoTexture(
             : 'rgba(20, 14, 11, 0.52)';
       ctx.fillRect(x, y, w, h);
 
-      // Subtle shadow line along plate edge
       ctx.strokeStyle = 'rgba(12, 8, 6, 0.62)';
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 1.3;
       ctx.strokeRect(x, y, w, h);
     }
 
     // 3. Irregular horizontal fissures, micro-cracks & alpine pale lichen/frost traces
-    for (let i = 0; i < 650; i++) {
-      const x = rand(i * 71 + 5) * size;
-      const y = rand(i * 79 + 9) * size;
+    for (let i = 0; i < 340; i++) {
+      const x = rand(i * 71 + 5) * L;
+      const y = rand(i * 79 + 9) * L;
       const len = 8 + rand(i * 83) * 24;
       ctx.strokeStyle =
         i % 13 === 0
-          ? 'rgba(162, 174, 166, 0.24)' // subtle alpine crustose lichen
+          ? 'rgba(162, 174, 166, 0.24)'
           : i % 19 === 0
-            ? 'rgba(198, 208, 218, 0.20)' // trace windward frost
+            ? 'rgba(198, 208, 218, 0.20)'
             : 'rgba(14, 10, 8, 0.66)';
-      ctx.lineWidth = i % 13 === 0 ? 2.4 : 1.3;
+      ctx.lineWidth = i % 13 === 0 ? 2.6 : 1.5;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + len, y + (rand(i * 97) - 0.5) * 6);
@@ -661,14 +682,19 @@ export function createBarkAlbedoTexture(
   return tex;
 }
 
+let cachedBarkHeightCanvas: HTMLCanvasElement | null = null;
+
 /**
- * Shared bark height canvas generator so normal & roughness maps align seamlessly with bark grooves.
+ * Shared 512px bark height canvas generator so normal & roughness maps align seamlessly
+ * without synthesizing the bark height field twice.
  */
-function buildBarkHeightCanvas(size = 1024): HTMLCanvasElement {
+function buildBarkHeightCanvas(size = 512): HTMLCanvasElement {
   const heightCanvas = document.createElement('canvas');
   heightCanvas.width = size;
   heightCanvas.height = size;
   const ctx = heightCanvas.getContext('2d');
+  const L = 1024;
+  const scaleFactor = size / L;
 
   const rand = (s: number) => {
     const v = Math.sin(s * 12.9898 + 78.233) * 43758.5453;
@@ -676,36 +702,37 @@ function buildBarkHeightCanvas(size = 1024): HTMLCanvasElement {
   };
 
   if (ctx) {
+    ctx.scale(scaleFactor, scaleFactor);
     ctx.fillStyle = '#808080';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, L, L);
 
-    for (let i = 0; i < 1200; i++) {
-      const rx = rand(i * 17 + 1) * size;
-      const ry = rand(i * 23 + 3) * size;
-      const rw = 4 + rand(i * 31) * 14;
-      const rh = 36 + rand(i * 41) * 135;
+    for (let i = 0; i < 620; i++) {
+      const rx = rand(i * 17 + 1) * L;
+      const ry = rand(i * 23 + 3) * L;
+      const rw = 5 + rand(i * 31) * 16;
+      const rh = 38 + rand(i * 41) * 140;
       const tilt = (rand(i * 19) - 0.5) * 0.08;
       const val = i % 3 === 0 ? 32 : i % 4 === 1 ? 212 : 148;
       ctx.fillStyle = `rgba(${val},${val},${val},0.56)`;
 
-      for (const ox of [-size, 0, size]) {
-        for (const oy of [-size, 0, size]) {
+      for (const ox of [-L, 0, L]) {
+        for (const oy of [-L, 0, L]) {
           const px = rx + ox;
           const py = ry + oy;
-          if (px < -40 || px > size + 40 || py < -160 || py > size + 160) continue;
+          if (px < -40 || px > L + 40 || py < -160 || py > L + 160) continue;
           ctx.beginPath();
-          ctx.ellipse(px, py, rw * 0.55, rh * 0.5, tilt, 0, Math.PI * 2);
+          ctx.ellipse(px, py, rw * 0.62, rh * 0.52, tilt, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
 
-    for (let i = 0; i < 650; i++) {
-      const x = rand(i * 71 + 5) * size;
-      const y = rand(i * 79 + 9) * size;
+    for (let i = 0; i < 340; i++) {
+      const x = rand(i * 71 + 5) * L;
+      const y = rand(i * 79 + 9) * L;
       const len = 8 + rand(i * 83) * 24;
       ctx.strokeStyle = 'rgba(20,20,20,0.68)';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + len, y + (rand(i * 97) - 0.5) * 6);
@@ -717,26 +744,30 @@ function buildBarkHeightCanvas(size = 1024): HTMLCanvasElement {
 }
 
 /**
- * Furrowed 1024px vertical bark tangent-space normal map (NoColorSpace).
+ * Furrowed 512px vertical bark tangent-space normal map (NoColorSpace).
  */
 export function createBarkNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const heightCanvas = buildBarkHeightCanvas(1024);
+  const heightCanvas = cachedBarkHeightCanvas ?? buildBarkHeightCanvas(512);
+  cachedBarkHeightCanvas = heightCanvas;
+  queueMicrotask(() => {
+    cachedBarkHeightCanvas = null;
+  });
   return heightCanvasToNormalTexture(heightCanvas, 4.2, [2, 4], maxAnisotropy);
 }
 
 /**
- * Furrowed 1024px bark roughness map (NoColorSpace): deep cracks stay fully matte (0.98),
+ * Furrowed 512px bark roughness map (NoColorSpace): deep cracks stay fully matte (0.98),
  * weathered exposed bark plates show realistic woody grain sheen (0.76).
  */
 export function createBarkRoughnessTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 1024;
-  const heightCanvas = buildBarkHeightCanvas(size);
+  const size = 512;
+  const heightCanvas = cachedBarkHeightCanvas ?? buildBarkHeightCanvas(size);
+  cachedBarkHeightCanvas = null;
   const ctx = heightCanvas.getContext('2d');
   if (ctx) {
     const img = ctx.getImageData(0, 0, size, size);
     const data = img.data;
     for (let i = 0; i < data.length; i += 4) {
-      // Invert height: low cracks -> bright white (rough ~0.98), high ridges -> slightly smoother (~0.75)
       const h = data[i];
       const rough = Math.round(248 - (h / 255) * 58);
       data[i] = rough;
@@ -809,7 +840,8 @@ export function createConiferNeedleSpraySet(
   species: ConiferSpraySpecies,
   maxAnisotropy = 4
 ): { albedo: THREE.CanvasTexture; normal: THREE.CanvasTexture } {
-  const size = 1024;
+  const size = 512;
+  const L = 1024;
   const aCanvas = document.createElement('canvas');
   aCanvas.width = size;
   aCanvas.height = size;
@@ -826,9 +858,11 @@ export function createConiferNeedleSpraySet(
   };
 
   if (aCtx && hCtx) {
-    aCtx.clearRect(0, 0, size, size);
+    aCtx.scale(0.5, 0.5);
+    hCtx.scale(0.5, 0.5);
+    aCtx.clearRect(0, 0, L, L);
     hCtx.fillStyle = '#404040';
-    hCtx.fillRect(0, 0, size, size);
+    hCtx.fillRect(0, 0, L, L);
 
     const pal =
       species === 'pine'
@@ -988,9 +1022,9 @@ export function createConiferNeedleSpraySet(
       }
     };
 
-    const rootX = size * 0.5;
-    const rootY = size - 24;
-    const tipX = size * 0.5;
+    const rootX = L * 0.5;
+    const rootY = L - 24;
+    const tipX = L * 0.5;
     const tipY = 78;
 
     // Multi-tiered lateral branchlets + secondary forked twigs
@@ -1009,7 +1043,7 @@ export function createConiferNeedleSpraySet(
       const by = rootY + (tipY - rootY) * ls.u;
       const ex = bx + Math.cos(ls.ang) * ls.len;
       const ey = by + Math.sin(ls.ang) * ls.len;
-      drawTwigWithNeedles(bx, by, ex, ey, 7.6, species === 'pine' ? 76 : 108, idx * 103, 0.13);
+      drawTwigWithNeedles(bx, by, ex, ey, 8.2, species === 'pine' ? 56 : 76, idx * 103, 0.13);
 
       // Sub-forked twiglet splitting off mid-lateral shoot for natural botanical irregularity
       if (idx < 6) {
@@ -1023,8 +1057,8 @@ export function createConiferNeedleSpraySet(
           fy,
           fx + Math.cos(subAng) * subLen,
           fy + Math.sin(subAng) * subLen,
-          4.8,
-          species === 'pine' ? 42 : 58,
+          5.2,
+          species === 'pine' ? 32 : 42,
           idx * 211 + 49,
           0.16
         );
@@ -1032,7 +1066,7 @@ export function createConiferNeedleSpraySet(
     });
 
     // Main central leader stem + dense needle plumes
-    drawTwigWithNeedles(rootX, rootY, tipX, tipY, 11.2, species === 'pine' ? 148 : 196, 777, 0.15);
+    drawTwigWithNeedles(rootX, rootY, tipX, tipY, 11.8, species === 'pine' ? 106 : 138, 777, 0.15);
   }
 
   const albedo = new THREE.CanvasTexture(aCanvas);
@@ -1051,7 +1085,7 @@ export function createConiferNeedleSpraySet(
  * Flowing mountain river & alpine tarn ripple tangent-space normal map (NoColorSpace).
  */
 export function createWaterNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const heightCanvas = document.createElement('canvas');
   heightCanvas.width = size;
   heightCanvas.height = size;
@@ -1060,14 +1094,17 @@ export function createWaterNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture
   if (ctx) {
     const img = ctx.createImageData(size, size);
     const data = img.data;
+    const invSize = (Math.PI * 2) / size;
 
     for (let y = 0; y < size; y++) {
-      const v = (y / size) * Math.PI * 2;
+      const v = y * invSize;
+      const sv2 = Math.sin(v * 2.0) * 1.8;
+      const v6 = v * 6.0;
       for (let x = 0; x < size; x++) {
-        const u = (x / size) * Math.PI * 2;
+        const u = x * invSize;
         const w =
-          Math.sin(u * 4.0 + Math.sin(v * 2.0) * 1.8) * 24 +
-          Math.cos(v * 6.0 - u * 3.0) * 18 +
+          Math.sin(u * 4.0 + sv2) * 24 +
+          Math.cos(v6 - u * 3.0) * 18 +
           Math.sin((u - v) * 9.0 + Math.cos(u * 5.0)) * 11 +
           Math.cos((u * 2.0 + v) * 13.0) * 5;
         let val = (128 + w) | 0;
@@ -1091,14 +1128,15 @@ export function createWaterNormalTexture(maxAnisotropy = 4): THREE.CanvasTexture
  * Multi-lobed soft mountain cumulus/stratus cloud puff texture (SRGBColorSpace).
  */
 export function createCloudPuffTexture(): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.clearRect(0, 0, size, size);
+    ctx.scale(0.5, 0.5);
+    ctx.clearRect(0, 0, 512, 512);
     const lobes = [
       { x: 256, y: 264, r: 192, a: 0.38 },
       { x: 184, y: 278, r: 136, a: 0.3 },

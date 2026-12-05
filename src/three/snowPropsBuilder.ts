@@ -215,6 +215,7 @@ export function buildSnowEnvironmentProps(
   const cShadeSnow = new THREE.Color(0xb8c3ce);
   const cSnowCrest = new THREE.Color(0xe6ecf1);
   const cTmp = new THREE.Color();
+  const cSnowColTmp = new THREE.Color();
 
   const sampleMassifHeight = (
     vx: number,
@@ -292,8 +293,8 @@ export function buildSnowEnvironmentProps(
 
       if (snowRetention > 0.12) {
         const snowShade = THREE.MathUtils.smoothstep(normH, 0.16, 0.78);
-        const snowCol = cShadeSnow.clone().lerp(cSnowCrest, snowShade);
-        cTmp.lerp(snowCol, THREE.MathUtils.smoothstep(snowRetention, 0.12, 0.80));
+        cSnowColTmp.copy(cShadeSnow).lerp(cSnowCrest, snowShade);
+        cTmp.lerp(cSnowColTmp, THREE.MathUtils.smoothstep(snowRetention, 0.12, 0.80));
       }
 
       vCols[i * 3] = cTmp.r;
@@ -355,12 +356,12 @@ export function buildSnowEnvironmentProps(
     }
   };
 
-  const sX = softwareGl ? 28 : 62;
-  const sZ = softwareGl ? 60 : 128;
+  const sX = softwareGl ? 28 : 48;
+  const sZ = softwareGl ? 60 : 96;
   buildContinuousMassif(-58, -74, 88, 300, sX, sZ, 44, 'flank-left');
   buildContinuousMassif(59, -74, 88, 300, sX, sZ, 44, 'flank-right');
-  buildContinuousMassif(0, -225, 250, 108, softwareGl ? 36 : 78, softwareGl ? 18 : 38, 66, 'horizon');
-  buildContinuousMassif(0, -275, 360, 112, softwareGl ? 34 : 68, softwareGl ? 16 : 32, 82, 'far-horizon');
+  buildContinuousMassif(0, -225, 250, 108, softwareGl ? 36 : 64, softwareGl ? 18 : 30, 66, 'horizon');
+  buildContinuousMassif(0, -275, 360, 112, softwareGl ? 34 : 56, softwareGl ? 16 : 26, 82, 'far-horizon');
 
   // 360-degree boundless distant alpine cordillera skirt with THREE.LOD
   const buildCordilleraRingMesh = (radSegs: number, depthSegs: number) => {
@@ -1749,7 +1750,7 @@ export function buildSnowEnvironmentProps(
       };
 
       const gHigh = populateLodGroup(arch.high, !softwareGl, !softwareGl);
-      const gMed = populateLodGroup(arch.med, !softwareGl, !softwareGl);
+      const gMed = populateLodGroup(arch.med, false, false);
       const gLow = populateLodGroup(arch.low, false, false);
 
       lod.addLevel(gHigh, 0);

@@ -511,8 +511,8 @@ export default function World3D() {
       softwareGl
         ? 1
         : isMobile
-          ? Math.min(window.devicePixelRatio || 1, 1.35)
-          : Math.min(window.devicePixelRatio || 1, 1.75);
+          ? Math.min(window.devicePixelRatio || 1, 1.15)
+          : Math.min(window.devicePixelRatio || 1, 1.35);
 
     let viewW = window.innerWidth;
     let viewH = window.innerHeight;
@@ -525,7 +525,7 @@ export default function World3D() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = !softwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x738496);
@@ -548,10 +548,6 @@ export default function World3D() {
     try {
       envTex = createArcticEnvTexture(renderer);
       scene.environment = envTex;
-
-      // --- Overcast Winter Mountain Sky Dome ---
-      const skyGeoInit = new THREE.SphereGeometry(280, 28, 18);
-      skyGeoInit.dispose();
 
       materials = createIceMaterialLibrary(renderer, softwareGl);
       world = buildSnowWorld(materials, renderer, softwareGl);
@@ -587,7 +583,7 @@ export default function World3D() {
     const hemiLight = new THREE.HemisphereLight(0xd8e1ea, 0x596470, 1.18);
     scene.add(hemiLight);
 
-    const shadowMapSize = softwareGl ? 512 : isMobile ? 1024 : 2048;
+    const shadowMapSize = softwareGl ? 512 : isMobile ? 512 : 1024;
     const keyLight = new THREE.DirectionalLight(0xf6f6f2, 1.72);
     keyLight.position.set(24, 23, 21);
     keyLight.castShadow = !softwareGl;
@@ -595,7 +591,7 @@ export default function World3D() {
     keyLight.shadow.mapSize.height = shadowMapSize;
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 96;
-    const sb = isMobile ? 26 : 32;
+    const sb = isMobile ? 22 : 26;
     keyLight.shadow.camera.left = -sb;
     keyLight.shadow.camera.right = sb;
     keyLight.shadow.camera.top = sb;
@@ -610,7 +606,7 @@ export default function World3D() {
     scene.add(fillLight);
 
     // --- Multi-Depth 3D Falling Snow + Spindrift Particles ---
-    const snowCount = softwareGl ? 460 : isMobile ? 760 : 1750;
+    const snowCount = softwareGl ? 320 : isMobile ? 450 : 900;
     const snowPositions = new Float32Array(snowCount * 3);
     const snowSizes = new Float32Array(snowCount);
     const snowSpeeds = new Float32Array(snowCount);
@@ -664,7 +660,7 @@ export default function World3D() {
     scene.add(snowPoints);
 
     // --- Wind-Triggered Canopy Snow Shedding Flakes beside Conifer Tree Belts ---
-    const canopyDropCount = softwareGl ? 120 : isMobile ? 180 : 320;
+    const canopyDropCount = softwareGl ? 80 : isMobile ? 100 : 180;
     const canopyPos = new Float32Array(canopyDropCount * 3);
     const canopySizes = new Float32Array(canopyDropCount);
     const canopyPhases = new Float32Array(canopyDropCount);
@@ -698,7 +694,7 @@ export default function World3D() {
     scene.add(canopyDropPoints);
 
     // --- Drifting Canyon Mist Layer over Crevasse Gorge, River & Waterfalls ---
-    const mistCount = softwareGl ? 28 : isMobile ? 44 : 76;
+    const mistCount = softwareGl ? 20 : isMobile ? 28 : 44;
     const mistPositions = new Float32Array(mistCount * 3);
     const mistSizes = new Float32Array(mistCount);
     const mistPhases = new Float32Array(mistCount);
@@ -830,14 +826,6 @@ export default function World3D() {
     let hoveredTarget: InteractiveTargetRecord | null = null;
     let lastRaycastTime = 0;
 
-    if (!softwareGl) {
-      try {
-        renderer.compile(scene, camera);
-      } catch {
-        // Allow lazy per-frame compilation if pre-compile throws on a restricted driver
-      }
-    }
-
     let pointerNormX = 0;
     let pointerNormY = 0;
     let dragStartX = 0;
@@ -877,7 +865,7 @@ export default function World3D() {
       qualityTier = tier;
       const baseDpr = getDpr();
       const effectiveDpr =
-        tier === 0 ? 1.0 : tier === 1 ? Math.min(baseDpr, 1.35) : baseDpr;
+        tier === 0 ? 1.0 : tier === 1 ? Math.min(baseDpr, 1.15) : baseDpr;
       if (effectiveDpr !== dpr) {
         dpr = effectiveDpr;
         renderer.setPixelRatio(dpr);
@@ -1233,15 +1221,15 @@ export default function World3D() {
       const rawFrameMs = now - lastRawFrameMs;
       lastRawFrameMs = now;
       if (!softwareGl && !reducedMotion && rawFrameMs > 4 && rawFrameMs < 180) {
-        avgFrameMs = avgFrameMs * 0.92 + rawFrameMs * 0.08;
-        if (elapsedTotal - lastQualitySwitchSec > 4.0) {
-          if (avgFrameMs > 36 && qualityTier > 0) {
+        avgFrameMs = avgFrameMs * 0.9 + rawFrameMs * 0.1;
+        if (elapsedTotal - lastQualitySwitchSec > 2.0) {
+          if (avgFrameMs > 34 && qualityTier > 0) {
             applyQualityTier(qualityTier - 1);
             lastQualitySwitchSec = elapsedTotal;
-          } else if (avgFrameMs > 27 && qualityTier === 2) {
+          } else if (avgFrameMs > 25 && qualityTier === 2) {
             applyQualityTier(1);
             lastQualitySwitchSec = elapsedTotal;
-          } else if (avgFrameMs < 19.5 && qualityTier < 2) {
+          } else if (avgFrameMs < 18.5 && qualityTier < 2) {
             applyQualityTier(qualityTier + 1);
             lastQualitySwitchSec = elapsedTotal;
           }
@@ -1336,7 +1324,7 @@ export default function World3D() {
       viewH = window.innerHeight;
       isMobile = viewW < 768;
       const baseDpr = getDpr();
-      dpr = qualityTier === 0 ? 1.0 : qualityTier === 1 ? Math.min(baseDpr, 1.35) : baseDpr;
+      dpr = qualityTier === 0 ? 1.0 : qualityTier === 1 ? Math.min(baseDpr, 1.15) : baseDpr;
 
       renderer.setPixelRatio(dpr);
       renderer.setSize(viewW, viewH, false);
@@ -1435,8 +1423,10 @@ export default function World3D() {
         return;
       }
 
+      if (Math.abs(scrollVelocity) > 0.015) return;
+
       const now = performance.now();
-      if (now - lastRaycastTime < 36) {
+      if (now - lastRaycastTime < 48) {
         if (hoveredTarget) {
           positionTooltip(e.clientX, e.clientY);
         }
